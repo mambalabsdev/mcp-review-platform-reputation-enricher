@@ -1,11 +1,11 @@
 {
   "_provenance": {
     "actorId": "3lIqfCt61j4hqE1xz",
-    "buildId": "ATE3G1e5CwZl77I26",
-    "buildNumber": "0.3.6",
-    "readAt": "2026-10-05T15:44:51.923Z"
+    "buildId": "VTnPKC7cNLwspsBv8",
+    "buildNumber": "0.3.16",
+    "readAt": "2026-11-29T10:15:37.789Z"
   },
-  "title": "Trustpilot Rating Star Breakdown and Review Count Enricher Input",
+  "title": "Trustpilot Reputation Enricher Input",
   "description": "Give a Trustpilot business unit id and get that company TrustScore, star score, total review count and the full one to five star breakdown in one flat row. Give a domain instead and the actor looks for the id in the company own TrustBox embed, which about one company in seven publishes, mostly UK consumer services. When it cannot find one the row says not_extractable, which means nobody could look, NOT that the company is absent from Trustpilot. Free Apify plan users get 1000 results per calendar month, reset monthly. Upgrade to any paid Apify plan for unlimited use: https://apify.com/pricing?fpr=mamba",
   "type": "object",
   "schemaVersion": 1,
@@ -16,6 +16,13 @@
       "description": "Bare company domain, for example monzo.com. Used to look for a Trustpilot business unit id in that company own widget embed. Supplying trustpilotBusinessUnitId instead skips this step and always resolves.",
       "editor": "textfield",
       "prefill": "monzo.com"
+    },
+    "company_domains": {
+      "title": "Company Domains (batch)",
+      "type": "array",
+      "description": "Optional. A list of bare company domains, one per line, for example stripe.com. Each domain becomes its own row, so a list of 500 is one run and one start charge instead of 500. Per company fields above (name, handle, ids) apply only to the single Company Domain row, never to the list.",
+      "editor": "stringList",
+      "default": []
     },
     "company_name": {
       "title": "Company Name",
@@ -98,7 +105,7 @@
     "skipCache": {
       "title": "Skip Cache",
       "type": "string",
-      "description": "When \"false\" (default) a successful lookup is cached for seven days and reused, which costs you nothing on a repeated run. Set \"true\" to force a fresh fetch. Sent as a string for Clay compatibility.",
+      "description": "When \"false\" (default) repeat lookups inside seven days are served from cache; a cached row is still charged `company-checked`. Set \"true\" to force a fresh fetch. Sent as a string for Clay compatibility.",
       "editor": "select",
       "enum": [
         "false",
@@ -110,10 +117,28 @@
       ],
       "default": "false"
     },
-    "source_tag": {
-      "title": "Source Tag",
+    "include_reviews": {
+      "title": "Include Review Rows",
       "type": "string",
-      "description": "Internal attribution tag set by Mamba Labs on published task examples. Not required, and nothing depends on it. Leave it empty.",
+      "description": "When \"true\", each company that resolves on Trustpilot also returns its most recent reviews as one row per review (title, text, stars, dates, link), from Trustpilot's permitted widget host. Each review row is charged the existing Reputation Resolved event once. Default \"false\". Sent as a string for Clay compatibility.",
+      "editor": "select",
+      "enum": [
+        "false",
+        "true"
+      ],
+      "default": "false"
+    },
+    "max_reviews": {
+      "title": "Max Reviews per Company",
+      "type": "string",
+      "description": "With review rows on, at most this many recent reviews per company, 1 to 40. Default 20.",
+      "editor": "textfield",
+      "default": "20"
+    },
+    "review_language": {
+      "title": "Review Language",
+      "type": "string",
+      "description": "Optional language code for review rows, for example \"en\". Empty: every language.",
       "editor": "textfield"
     },
     "max_charge_usd": {
@@ -122,6 +147,12 @@
       "description": "Optional. The run stops before its event charges pass this amount, for example 2.50. Every row already charged is kept. Leave empty for no cap beyond the maximum cost per run you set in Apify, which is also honored.",
       "editor": "number",
       "minimum": 0
+    },
+    "source_tag": {
+      "title": "Source Tag",
+      "type": "string",
+      "description": "Internal attribution tag set by Mamba Labs on published task examples. Not required, and nothing depends on it. Leave it empty.",
+      "editor": "hidden"
     }
   }
 }

@@ -68,6 +68,10 @@ Get your token at https://console.apify.com/account/integrations, paste it in, a
 ## Inputs
 
 - `company_domain` (optional): bare company domain, for example `monzo.com`. Used to look for a Trustpilot business unit id in the company's own widget embed. Supplying `trustpilotBusinessUnitId` instead skips this step and always resolves.
+- `company_domains` (optional): Optional. A list of bare company domains, one per line, for example stripe.com. Each domain becomes its own row, so a list of 500 is one run and one start charge instead of 500. Per company fields above (name, handle, ids) apply only to the single Company Domain row, never to the list.
+- `include_reviews` (optional): When "true", each company that resolves on Trustpilot also returns its most recent reviews as one row per review (title, text, stars, dates, link), from Trustpilot's permitted widget host. Each review row is charged the existing Reputation Resolved event once. Default "false". Sent as a string for Clay compatibility.
+- `max_reviews` (optional): With review rows on, at most this many recent reviews per company, 1 to 40. Default 20.
+- `review_language` (optional): Optional language code for review rows, for example "en". Empty: every language.
 - `company_name` (optional): carried through to the output row for joining. The lookup is keyed on the business unit id, so the name never changes which business is returned.
 - `trustpilotBusinessUnitId` (optional): the 24 character Trustpilot business unit id, for example `57da77be0000ff000594bcdb`. The fastest and most reliable input. Find it in the page source of any site running a Trustpilot widget, as `data-businessunit-id`, or reuse `trustpilot_business_id` from an earlier row.
 - `publicPageAccess` (optional): `off` (the default) or `unblocker`. `unblocker` reads Trustpilot's public company page through Apify Unblocker, which resolves a domain with no id and adds categories, claimed status, and verification. A row resolved this way charges `public-page-profile-returned` instead of `reputation-resolved`, never both.
