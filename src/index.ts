@@ -237,7 +237,7 @@ server.registerTool(
     },
     inputSchema: {
       company_domains: z.array(z.string()).optional().describe("Optional. A list of bare company domains, one per line, for example stripe.com. Each domain becomes its own row, so a list of 500 is one run and one start charge instead of 500. Per company fields above (name, handle, ids) apply only to the single Company Domain row, never to the list."),
-      include_reviews: z.enum(["false", "true"]).optional().describe("When \"true\", each company that resolves on Trustpilot also returns its most recent reviews as one row per review (title, text, stars, dates, link), from Trustpilot's permitted widget host. Each review row is charged the existing Reputation Resolved event once. Default \"false\". Sent as a string for Clay compatibility."),
+      include_reviews: z.enum(["false", "true"]).optional().describe("When \"true\", each company that resolves on Trustpilot also returns its most recent reviews as one row per review (title, text, stars, dates, link), and the company row carries their average stars against the all time score, from Trustpilot's permitted widget host. Each review row is charged the existing Reputation Resolved event once. Default \"false\". Sent as a string for Clay compatibility."),
       max_reviews: z.string().optional().describe("With review rows on, at most this many recent reviews per company, 1 to 40. Default 20."),
       review_language: z.string().optional().describe("Optional language code for review rows, for example \"en\". Empty: every language."),
       company_domain: z.string()
